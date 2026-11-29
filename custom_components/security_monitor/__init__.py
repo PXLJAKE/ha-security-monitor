@@ -33,6 +33,7 @@ from .const import (
     PANEL_WEBCOMPONENT,
     STATIC_URL,
 )
+from .config_flow import monitor_connections
 from .coordinator import NetworkCoordinator
 from .connection_tracer import ConnectionTracer
 from .repairs import async_check_issues
@@ -78,8 +79,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SecurityConfigEntry) -> 
     await auth.async_start()
 
     # Attribute outbound connections to integrations (audit hook + aiohttp layer)
+    # Connection monitoring can be switched off in the options; logins, tokens and
+    # checks keep working. The tracer then stays idle and nothing is scanned.
+    connections = monitor_connections(entry)
     tracer = ConnectionTracer(hass, restored.get("http"))
-    tracer.start()
+    if connections:
+        tracer.start()
 
     network = NetworkCoordinator(hass, entry, tracer, restored.get("network"))
     entry.runtime_data = SecurityData(
@@ -106,8 +111,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SecurityConfigEntry) -> 
     async def _build_library_map(*_: object) -> None:
         await tracer.async_build_library_map()
 
-    entry.async_on_unload(async_at_started(hass, _build_library_map))
-    entry.async_on_unload(async_track_time_interval(hass, _build_library_map, timedelta(hours=6)))
+    if connections:
+        entry.async_on_unload(async_at_started(hass, _build_library_map))
+        entry.async_on_unload(async_track_time_interval(hass, _build_library_map, timedelta(hours=6)))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 

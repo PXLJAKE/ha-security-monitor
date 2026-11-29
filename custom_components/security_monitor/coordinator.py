@@ -30,6 +30,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
+from .config_flow import monitor_connections
 from .const import DOMAIN, NETWORK_SCAN_INTERVAL, SIGNAL_UPDATED
 
 if TYPE_CHECKING:
@@ -56,6 +57,8 @@ class NetworkSnapshot:
     monitoring_since: str | None = None
     learning_until: str | None = None
     tracing: dict[str, bool] = field(default_factory=dict)
+    # Connection monitoring switched off in the options: only tokens are polled
+    disabled: bool = False
 
     @property
     def outbound_count(self) -> int:
@@ -232,10 +235,13 @@ class NetworkCoordinator(DataUpdateCoordinator[NetworkSnapshot]):
         snapshot.learning_until = learning_until.isoformat() if learning_until > now else None
 
     async def _async_update_data(self) -> NetworkSnapshot:
-        snapshot = await self.hass.async_add_executor_job(_scan, self._rdns_cache)
-        self.tracer.process_pending()
-        await self.tracer.async_enrich()
-        self._track(snapshot)
+        if monitor_connections(self.config_entry):
+            snapshot = await self.hass.async_add_executor_job(_scan, self._rdns_cache)
+            self.tracer.process_pending()
+            await self.tracer.async_enrich()
+            self._track(snapshot)
+        else:
+            snapshot = NetworkSnapshot(scanned_at=dt_util.utcnow().isoformat(), disabled=True)
         # Piggy-back token-usage polling on the same timer
         if (data := getattr(self.config_entry, "runtime_data", None)) is not None:
             await data.auth.async_poll_token_usage()

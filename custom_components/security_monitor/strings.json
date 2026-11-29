@@ -10,6 +10,19 @@
       "single_instance_allowed": "Security Monitor is already set up."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "monitor_connections": "Monitor outbound connections"
+        },
+        "data_description": {
+          "monitor_connections": "Shows which internet servers Home Assistant talks to and which integration is behind each connection. It scans the network connections every 30 seconds, which costs a little CPU. On a small machine such as a Raspberry Pi you can switch it off: logins, tokens and checks keep working."
+        }
+      }
+    }
+  },
   "entity": {
     "event": {
       "security_event": {
