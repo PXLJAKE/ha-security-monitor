@@ -49,6 +49,12 @@ class OutboundConnectionsSensor(CoordinatorEntity[NetworkCoordinator], SensorEnt
         self._attr_device_info = _device(entry_id)
 
     @property
+    def available(self) -> bool:
+        """Unavailable while connection monitoring is switched off in the options."""
+        data = self.coordinator.data
+        return super().available and not (data and data.disabled)
+
+    @property
     def native_value(self) -> int | None:
         return self.coordinator.data.outbound_count if self.coordinator.data else None
 

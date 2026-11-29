@@ -67,6 +67,16 @@ deletes its history.
 4. Update automations and dashboards: `sensor.security_dashboard_*` is now
    `sensor.security_monitor_*`.
 
+### Options
+
+**Settings > Devices & services > Security Monitor > Configure** has one option:
+**Monitor outbound connections** (on by default). It scans the network
+connections every 30 seconds and traces which integration made them. On a small
+machine such as a Raspberry Pi you can switch it off to save CPU: logins,
+tokens, findings and the other sensors keep working, the **Connections** tab
+says that monitoring is off and the outbound connections sensor becomes
+unavailable.
+
 ### Entities
 
 The integration adds a **Security Monitor** service device with two sensors

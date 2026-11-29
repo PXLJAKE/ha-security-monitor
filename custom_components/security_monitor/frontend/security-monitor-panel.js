@@ -106,6 +106,8 @@ const TRANSLATIONS = /* translations:start */ {
     "client.browser": "Browser session · {host}",
     "client.session": "{client} · session",
     "net.waiting": "Waiting for the first scan…",
+    "net.disabled": "Connection monitoring is switched off in the integration's options (Settings → Devices & services → Security Monitor → Configure).",
+    "tile.outbound.off": "Monitoring switched off",
     "net.view_now": "Open now",
     "net.view_24h": "Last 24 h",
     "net.view_aria": "Connections view",
@@ -298,6 +300,8 @@ const TRANSLATIONS = /* translations:start */ {
     "client.browser": "Browser-Sitzung · {host}",
     "client.session": "{client} · Sitzung",
     "net.waiting": "Warte auf den ersten Scan…",
+    "net.disabled": "Die Verbindungsüberwachung ist in den Optionen der Integration abgeschaltet (Einstellungen → Geräte & Dienste → Security Monitor → Konfigurieren).",
+    "tile.outbound.off": "Überwachung abgeschaltet",
     "net.view_now": "Jetzt offen",
     "net.view_24h": "Letzte 24 h",
     "net.view_aria": "Verbindungsansicht",
@@ -692,8 +696,9 @@ class SecurityMonitorPanel extends HTMLElement {
             ? t("tile.failed.sub", { sources: t("count.source_ips", { count: a.failed_sources_24h }), banned: a.banned_24h })
             : t("tile.failed.none"),
           a.failed_logins_24h ? C.high : null)}
-        ${tile(net ? net.connections.length : "–", t("tile.outbound.label"),
-          newDest ? t("tile.outbound.sub", { count: newDest }) : t("tile.outbound.none"))}
+        ${tile(net && !net.disabled ? net.connections.length : "–", t("tile.outbound.label"),
+          net && net.disabled ? t("tile.outbound.off")
+            : newDest ? t("tile.outbound.sub", { count: newDest }) : t("tile.outbound.none"))}
         ${tile(llat.length, t("tile.tokens.label"),
           stale ? t("tile.tokens.sub", { count: stale }) : t("tile.tokens.none"),
           stale ? C.medium : null)}
@@ -857,6 +862,7 @@ class SecurityMonitorPanel extends HTMLElement {
   _networkTable(d) {
     const net = d.network;
     if (!net) return `<div class="empty">${t("net.waiting")}</div>`;
+    if (net.disabled) return `<div class="empty">${t("net.disabled")}</div>`;
     const views = [["now", t("net.view_now")], ["24h", t("net.view_24h")]]
       .map(([id, label]) => `<button type="button" data-netview="${id}" class="seg ${id === this._netView ? "active" : ""}" aria-pressed="${id === this._netView}">${label}</button>`)
       .join("");
@@ -1008,7 +1014,7 @@ class SecurityMonitorPanel extends HTMLElement {
     return `
       <section class="card" aria-label="${t("dest.title")}">
         <h2>${t("dest.title")}</h2>
-        ${rows || `<div class="empty">${t("dest.empty")}</div>`}
+        ${rows || `<div class="empty">${d.network && d.network.disabled ? t("net.disabled") : t("dest.empty")}</div>`}
       </section>`;
   }
 

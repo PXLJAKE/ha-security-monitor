@@ -10,6 +10,19 @@
       "single_instance_allowed": "Security Monitor ist bereits eingerichtet."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "data": {
+          "monitor_connections": "Ausgehende Verbindungen überwachen"
+        },
+        "data_description": {
+          "monitor_connections": "Zeigt, mit welchen Servern im Internet Home Assistant spricht und welche Integration hinter jeder Verbindung steckt. Dafür werden alle 30 Sekunden die Netzwerkverbindungen geprüft, was etwas Rechenleistung kostet. Auf einem kleinen Gerät wie einem Raspberry Pi kannst du das abschalten: Anmeldungen, Token und Prüfungen laufen weiter."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "outbound_connections": { "name": "Ausgehende Verbindungen" },

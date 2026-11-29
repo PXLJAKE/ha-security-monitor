@@ -15,6 +15,10 @@ PANEL_WEBCOMPONENT: Final = "security-monitor-panel"
 STATIC_URL: Final = f"/{DOMAIN}_static"
 PANEL_JS: Final = "security-monitor-panel.js"
 
+# Options
+CONF_MONITOR_CONNECTIONS: Final = "monitor_connections"
+DEFAULT_MONITOR_CONNECTIONS: Final = True
+
 # Collection
 NETWORK_SCAN_INTERVAL: Final = timedelta(seconds=30)
 AUTH_EVENT_BUFFER: Final = 500  # max auth events kept in memory
